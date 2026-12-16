@@ -1,14 +1,12 @@
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import {
+  buscarProdutosService,
+  buscarProdutoPorIdService
+} from "./services/produtoService.js";
 import { z } from "zod";
 
-// Produtos fictícios da loja
-const produtos = [
-  { id: 1, nome: "Notebook", preco: 3500 },
-  { id: 2, nome: "Mouse", preco: 80 },
-  { id: 3, nome: "Teclado", preco: 150 },
-];
 
 // Criamos o servidor MCP
 const server = new McpServer({
@@ -24,6 +22,8 @@ server.registerTool(
     inputSchema: {},
   },
   async () => {
+    const produtos = await buscarProdutosService();
+
     return {
       content: [
         {
@@ -44,13 +44,12 @@ server.registerTool(
     },
   },
   async ({ id }) => {
-    const produto = produtos.find(p => p.id === id);
-
+    const produto = await buscarProdutoPorIdService(id);
     return {
       content: [
         {
           type: "text",
-          text: JSON.stringify(produto ?? null),
+          text: JSON.stringify(produto),
         },
       ],
     };
@@ -65,15 +64,19 @@ server.registerResource(
     description: "Lista completa dos produtos disponíveis na loja",
     mimeType: "application/json",
   },
-  async (uri) => ({
-    contents: [
-      {
-        uri: uri.href,
-        mimeType: "application/json",
-        text: JSON.stringify(produtos),
-      },
-    ],
-  })
+  async (uri) => {
+    const produtos = await buscarProdutosService();
+
+    return {
+      contents: [
+        {
+          uri: uri.href,
+          mimeType: "application/json",
+          text: JSON.stringify(produtos),
+        },
+      ],
+    };
+  }
 );
 
 server.registerPrompt(
