@@ -3,7 +3,10 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import {
   buscarProdutosService,
-  buscarProdutoPorIdService
+  buscarProdutoPorIdService,
+  consultarProdutosService,
+  criarProdutoService,
+  excluirProdutoService
 } from "./services/produtoService.js";
 import { z } from "zod";
 
@@ -50,6 +53,84 @@ server.registerTool(
         {
           type: "text",
           text: JSON.stringify(produto),
+        },
+      ],
+    };
+  }
+);
+
+server.registerTool(
+  "consultar_produtos",
+  {
+    description: "Consulta produtos utilizando filtros por nome ou preço",
+    inputSchema: {
+      campo: z.enum(["nome", "preco"])
+        .describe("Campo do produto que será consultado"),
+
+      operador: z.enum(["igual", "maior_que", "menor_que"])
+        .describe("Operação que será aplicada ao campo"),
+
+      valor: z.union([z.string(), z.number()])
+        .describe("Valor utilizado como critério da consulta"),
+    },
+  },
+  async ({ campo, operador, valor }) => {
+    const produtos = await consultarProdutosService({
+      campo,
+      operador,
+      valor,
+    });
+
+    return {
+      content: [
+        {
+          type: "text",
+          text: JSON.stringify(produtos),
+        },
+      ],
+    };
+  }
+);
+
+server.registerTool(
+  "criar_produto",
+  {
+    description: "Cria um novo produto na loja",
+    inputSchema: {
+      nome: z.string().describe("Nome do produto"),
+      preco: z.number().describe("Preço do produto"),
+    },
+  },
+  async ({ nome, preco }) => {
+    const produto = await criarProdutoService({ nome, preco });
+
+    return {
+      content: [
+        {
+          type: "text",
+          text: JSON.stringify(produto),
+        },
+      ],
+    };
+  }
+);
+
+server.registerTool(
+  "excluir_produto",
+  {
+    description: "Exclui um produto da loja pelo seu ID",
+    inputSchema: {
+      id: z.number().describe("ID do produto que será excluído"),
+    },
+  },
+  async ({ id }) => {
+    const resultado = await excluirProdutoService(id);
+
+    return {
+      content: [
+        {
+          type: "text",
+          text: JSON.stringify(resultado),
         },
       ],
     };
