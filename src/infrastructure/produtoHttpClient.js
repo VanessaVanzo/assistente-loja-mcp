@@ -5,7 +5,13 @@ export class ProdutoHttpClient {
     }
 
     async buscarProdutos() {
-        const response = await fetch(this.baseUrl);
+
+        const response = await fetch(this.baseUrl, {
+            headers: {
+                Authorization: `Bearer ${process.env.SERVICE_TOKEN}`
+            }
+        });
+
 
         if (!response.ok) {
             throw new Error(`Erro ao buscar produtos: ${response.status}`);
@@ -15,7 +21,11 @@ export class ProdutoHttpClient {
     }
 
     async buscarProdutoPorId(id) {
-        const response = await fetch(`${this.baseUrl}/${id}`);
+        const response = await fetch(`${this.baseUrl}/${id}`, {
+            headers: {
+                Authorization: `Bearer ${process.env.SERVICE_TOKEN}`
+            }
+        });
 
         if (response.status === 404) {
             return null;
@@ -45,18 +55,18 @@ export class ProdutoHttpClient {
     }
 
     async excluirProduto(id) {
-    const response = await fetch(`${this.baseUrl}/${id}`, {
-        method: "DELETE"
-    });
+        const response = await fetch(`${this.baseUrl}/${id}`, {
+            method: "DELETE"
+        });
 
-    if (response.status === 404) {
-        return null;
+        if (response.status === 404) {
+            return null;
+        }
+
+        if (!response.ok) {
+            throw new Error(`Erro ao excluir produto: ${response.status}`);
+        }
+
+        return response.json();
     }
-
-    if (!response.ok) {
-        throw new Error(`Erro ao excluir produto: ${response.status}`);
-    }
-
-    return response.json();
-}
 }

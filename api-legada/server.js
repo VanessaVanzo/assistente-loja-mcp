@@ -1,5 +1,15 @@
 
 const express = require('express');
+require('dotenv').config();
+
+const jwt = require('jsonwebtoken');
+const bcrypt = require('bcryptjs');
+const usuarios = require('./config/usuarios');
+const autenticarToken = require('./middlewares/autenticarToken');
+const autorizarPerfil = require('./middlewares/autorizarPerfil');
+const autenticarServico = require('./middlewares/autenticarServico');
+const autenticarUsuarioOuServico = require('./middlewares/autenticarUsuarioOuServico');
+const limitarRequisicoes = require('./middlewares/limitarRequisicoes');
 
 const app = express();
 
@@ -14,16 +24,56 @@ const produtos = [
     { id: 3, nome: 'Teclado', preco: 150 }
 ];
 
-app.listen(PORT, () => {
-    console.log(`API executando na porta ${PORT}`);
+app.post('/login', (req, res) => {
+    const { usuario, senha } = req.body;
+
+    const usuarioEncontrado = usuarios.find(
+        u => u.usuario === usuario
+    );
+
+    if (!usuarioEncontrado) {
+        return res.status(401).json({
+            mensagem: 'Usuário ou senha inválidos'
+        });
+    }
+
+    const senhaValida = bcrypt.compareSync(
+        senha,
+        usuarioEncontrado.senha
+    );
+
+    if (!senhaValida) {
+        return res.status(401).json({
+            mensagem: 'Usuário ou senha inválidos'
+        });
+    }
+
+    const token = jwt.sign(
+        {
+            id: usuarioEncontrado.id,
+            usuario: usuarioEncontrado.usuario,
+            perfil: usuarioEncontrado.perfil
+        },
+        process.env.JWT_SECRET,
+        {
+            expiresIn: '1h'
+        }
+    );
+
+    res.json({
+        mensagem: 'Login realizado com sucesso',
+        token
+    });
 });
 
-app.get('/produtos', (req, res) => {
+
+
+app.get('/produtos', limitarRequisicoes,autenticarUsuarioOuServico, (req, res) => {
     res.json(produtos);
 });
 
 
-app.get('/produtos/:id', (req, res) => {
+app.get('/produtos/:id',limitarRequisicoes, autenticarUsuarioOuServico, (req, res) => {
    
     const id = Number(req.params.id);
 
@@ -38,7 +88,7 @@ app.get('/produtos/:id', (req, res) => {
     res.json(produto);
 });
 
-app.post('/produtos', (req, res) => {
+app.post('/produtos', autenticarToken, autorizarPerfil('admin'), (req, res) => {
     const novoProduto = {
         id: produtos.length + 1,
         nome: req.body.nome,
@@ -50,7 +100,7 @@ app.post('/produtos', (req, res) => {
     res.status(201).json(novoProduto);
 });
 
-app.delete('/produtos/:id', (req, res) => {
+app.delete('/produtos/:id', autenticarToken, autorizarPerfil('admin'), (req, res) => {
     const id = Number(req.params.id);
 
     const indice = produtos.findIndex(p => p.id === id);
@@ -67,4 +117,8 @@ app.delete('/produtos/:id', (req, res) => {
         mensagem: 'Produto excluído com sucesso',
         produto: produtoExcluido[0]
     });
+});
+
+app.listen(PORT, () => {
+    console.log(`API executando na porta ${PORT}`);
 });

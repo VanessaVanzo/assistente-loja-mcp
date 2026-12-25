@@ -1,4 +1,5 @@
 
+import "dotenv/config";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import {
@@ -9,6 +10,7 @@ import {
   excluirProdutoService
 } from "./services/produtoService.js";
 import { z } from "zod";
+import { verificarLimite } from "./middlewares/rateLimiter.js";
 
 
 // Criamos o servidor MCP
@@ -25,6 +27,18 @@ server.registerTool(
     inputSchema: {},
   },
   async () => {
+
+    if (!verificarLimite("buscar_produtos")) {
+      return {
+        content: [
+          {
+            type: "text",
+            text: "Limite de chamadas excedido. Tente novamente em 1 minuto."
+          }
+        ],
+        isError: true
+      };
+    }
     const produtos = await buscarProdutosService();
 
     return {
@@ -47,6 +61,19 @@ server.registerTool(
     },
   },
   async ({ id }) => {
+
+    if (!verificarLimite("buscar_produto_por_id")) {
+      return {
+        content: [
+          {
+            type: "text",
+            text: "Limite de chamadas excedido. Tente novamente em 1 minuto."
+          }
+        ],
+        isError: true
+      };
+    }
+
     const produto = await buscarProdutoPorIdService(id);
     return {
       content: [
@@ -75,6 +102,19 @@ server.registerTool(
     },
   },
   async ({ campo, operador, valor }) => {
+
+    if (!verificarLimite("consultar_produtos")) {
+      return {
+        content: [
+          {
+            type: "text",
+            text: "Limite de chamadas excedido. Tente novamente em 1 minuto."
+          }
+        ],
+        isError: true
+      };
+    }
+
     const produtos = await consultarProdutosService({
       campo,
       operador,
@@ -102,6 +142,18 @@ server.registerTool(
     },
   },
   async ({ nome, preco }) => {
+
+    if (!verificarLimite("criar_produto")) {
+      return {
+        content: [
+          {
+            type: "text",
+            text: "Limite de chamadas excedido. Tente novamente em 1 minuto."
+          }
+        ],
+        isError: true
+      };
+    }
     const produto = await criarProdutoService({ nome, preco });
 
     return {
@@ -124,6 +176,18 @@ server.registerTool(
     },
   },
   async ({ id }) => {
+    if (!verificarLimite("excluir_produto")) {
+      return {
+        content: [
+          {
+            type: "text",
+            text: "Limite de chamadas excedido. Tente novamente em 1 minuto."
+          }
+        ],
+        isError: true
+      };
+    }
+
     const resultado = await excluirProdutoService(id);
 
     return {
