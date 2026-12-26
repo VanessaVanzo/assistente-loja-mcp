@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+
+.git/
+.vscode/
+
+api-legada/
+
+src/cliente.js
+src/testes/

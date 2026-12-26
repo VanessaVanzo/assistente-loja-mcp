@@ -88,7 +88,7 @@ app.get('/produtos/:id',limitarRequisicoes, autenticarUsuarioOuServico, (req, re
     res.json(produto);
 });
 
-app.post('/produtos', autenticarToken, autorizarPerfil('admin'), (req, res) => {
+app.post('/produtos', autenticarUsuarioOuServico, (req, res) => {
     const novoProduto = {
         id: produtos.length + 1,
         nome: req.body.nome,
@@ -100,7 +100,7 @@ app.post('/produtos', autenticarToken, autorizarPerfil('admin'), (req, res) => {
     res.status(201).json(novoProduto);
 });
 
-app.delete('/produtos/:id', autenticarToken, autorizarPerfil('admin'), (req, res) => {
+app.delete('/produtos/:id', autenticarUsuarioOuServico, (req, res) => {
     const id = Number(req.params.id);
 
     const indice = produtos.findIndex(p => p.id === id);

@@ -42,7 +42,8 @@ export class ProdutoHttpClient {
         const response = await fetch(this.baseUrl, {
             method: "POST",
             headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${process.env.SERVICE_TOKEN}`
             },
             body: JSON.stringify(produto)
         });
@@ -56,7 +57,10 @@ export class ProdutoHttpClient {
 
     async excluirProduto(id) {
         const response = await fetch(`${this.baseUrl}/${id}`, {
-            method: "DELETE"
+            method: "DELETE",
+            headers: {
+                Authorization: `Bearer ${process.env.SERVICE_TOKEN}`
+            }
         });
 
         if (response.status === 404) {

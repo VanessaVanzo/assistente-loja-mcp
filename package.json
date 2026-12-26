@@ -1,12 +1,15 @@
 {
   "name": "assistente-loja-mcp",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Servidor MCP para consulta de produtos de uma loja",
+  "main": "./src/index.js",
+  "bin": {
+    "assistente-loja-mcp": "./src/index.js"
+  },
   "scripts": {
     "test": "node --test"
   },
-  "keywords": [],
+  "keywords": ["mcp", "loja", "produtos"],
   "author": "",
   "license": "ISC",
   "type": "module",
